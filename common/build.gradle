@@ -1,12 +1,12 @@
 plugins {
     id 'multiloader-common'
-    id 'net.neoforged.moddev.legacyforge'
+    id 'net.neoforged.moddev'
 }
 
-legacyForge {
-    mcpVersion = minecraft_version
+neoForge {
+    neoFormVersion = neo_form_version
     if (file("src/main/resources/META-INF/accesstransformer.cfg").exists()) {
-        accessTransformers = ["src/main/resources/META-INF/accesstransformer.cfg"]
+        accessTransformers.from(file("src/main/resources/META-INF/accesstransformer.cfg").absolutePath)
     }
     parchment {
         minecraftVersion = parchment_minecraft
@@ -20,7 +20,7 @@ dependencies {
     // unit tests for the plain-Java parts (preset format, store, server preset)
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-    testImplementation 'com.google.code.gson:gson:2.10.1'
+    testImplementation 'com.google.code.gson:gson:2.11.0'
     testImplementation 'org.slf4j:slf4j-api:2.0.7'
 }
 

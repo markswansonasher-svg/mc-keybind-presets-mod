@@ -38,7 +38,7 @@ public class ImportScreen extends Screen {
         listW = Math.min(360, width - 20);
         listX = width / 2 - listW / 2;
         list = new FileList(minecraft, listW, height, TOP, bottom, 24);
-        list.setLeftPos(listX);
+        list.setX(listX);
         addRenderableWidget(list);
         int w = Math.min(100, (width - 32) / 4), x0 = width / 2 - (4 * w + 12) / 2, y = height - 28;
         importBtn = addRenderableWidget(Button.builder(tr("keybindpresets.import.action"), b -> importSelected())
@@ -70,10 +70,14 @@ public class ImportScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float pt) {
-        renderBackground(g);
+    public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float pt) {
+        super.renderBackground(g, mouseX, mouseY, pt);
         g.fill(listX, TOP, listX + listW, bottom, 0x90000000);
-        super.render(g, mouseX, mouseY, pt);
+    }
+
+    @Override
+    public void render(GuiGraphics g, int mouseX, int mouseY, float pt) {
+        super.render(g, mouseX, mouseY, pt);             // background (with the panel, above), then the widgets
         g.drawCenteredString(font, title, width / 2, 8, TEXT);
         g.drawCenteredString(font, tr("keybindpresets.import.pick"), width / 2, 20, DIM);
         if (list.children().isEmpty()) {
@@ -94,10 +98,14 @@ public class ImportScreen extends Screen {
 
     class FileList extends ObjectSelectionList<FileList.Entry> {
         FileList(Minecraft mc, int w, int h, int top, int bottom, int itemHeight) {
-            super(mc, w, h, top, bottom, itemHeight);
-            setRenderBackground(false);
-            setRenderTopAndBottom(false);
+            super(mc, w, bottom - top, top, itemHeight);
         }
+
+        @Override
+        protected void renderListBackground(GuiGraphics g) {}      // the screen draws a plain panel instead
+
+        @Override
+        protected void renderListSeparators(GuiGraphics g) {}
 
         /** Look at what's in the import folder again. */
         void scan() {
@@ -126,7 +134,7 @@ public class ImportScreen extends Screen {
         public int getRowWidth() { return width - 12; }
 
         @Override
-        protected int getScrollbarPosition() { return x1 - 6; }
+        protected int getScrollbarPosition() { return getRight() - 6; }
 
         class Entry extends ObjectSelectionList.Entry<Entry> {
             final Path file;

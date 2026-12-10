@@ -52,9 +52,8 @@ public class NameScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float pt) {
-        renderBackground(g);
+        super.render(g, mouseX, mouseY, pt);             // draws the background first
         g.drawCenteredString(font, title, width / 2, height / 2 - 40, 0xFFFFFF);
-        super.render(g, mouseX, mouseY, pt);
     }
 
     @Override

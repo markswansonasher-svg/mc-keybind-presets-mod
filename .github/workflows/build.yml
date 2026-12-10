@@ -16,16 +16,16 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
-      - name: Build and test (Forge + Fabric)
+      - name: Build and test (NeoForge + Fabric)
         run: ./gradlew build --no-daemon
       - name: Keep the jars
         uses: actions/upload-artifact@v4
         with:
           name: keybindpresets-jars
           path: |
-            forge/build/libs/keybindpresets-forge-*.jar
+            neoforge/build/libs/keybindpresets-neoforge-*.jar
             fabric/build/libs/keybindpresets-fabric-*.jar
             !**/*-sources.jar
             !**/*-javadoc.jar

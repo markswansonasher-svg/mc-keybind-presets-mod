@@ -84,8 +84,10 @@ public final class ClientPresets {
         }
     }
 
+    private static final SystemToast.SystemToastId TOAST = new SystemToast.SystemToastId(5000L);
+
     public static void toast(Component title, Component msg) {
-        SystemToast.addOrUpdate(Minecraft.getInstance().getToasts(), SystemToast.SystemToastIds.TUTORIAL_HINT, title, msg);
+        SystemToast.addOrUpdate(Minecraft.getInstance().getToasts(), TOAST, title, msg);
     }
 
     /** A failure toast: the title in the player's language, the error as it came. */

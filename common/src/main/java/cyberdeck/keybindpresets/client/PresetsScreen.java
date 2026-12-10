@@ -58,7 +58,7 @@ public class PresetsScreen extends Screen {
         rightW = width - MARGIN - rightX;
 
         list = new PresetList(minecraft, leftW, height, TOP, bottom, 24);
-        list.setLeftPos(MARGIN);
+        list.setX(MARGIN);
         addRenderableWidget(list);
 
         // right panel: the picked preset
@@ -73,7 +73,7 @@ public class PresetsScreen extends Screen {
         exportBtn = addRenderableWidget(Button.builder(tr("keybindpresets.action.export"), b -> exportSelected())
                 .bounds(bx + 2 * (third + 4), TOP + 54, bw - 2 * (third + 4), 20).build());
         changes = new ChangesList(minecraft, rightW, height, TOP + 80, bottom, 11);
-        changes.setLeftPos(rightX);
+        changes.setX(rightX);
         addRenderableWidget(changes);
 
         // bottom row: not about one preset
@@ -180,11 +180,15 @@ public class PresetsScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        renderBackground(g);
+    public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        super.renderBackground(g, mouseX, mouseY, partialTick);
         g.fill(MARGIN, TOP, MARGIN + leftW, bottom, PANEL);
         g.fill(rightX, TOP, rightX + rightW, bottom, PANEL);
-        super.render(g, mouseX, mouseY, partialTick);
+    }
+
+    @Override
+    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        super.render(g, mouseX, mouseY, partialTick);    // background (with the panels, below), then the widgets
         g.drawCenteredString(font, title, width / 2, 8, TEXT);
         g.drawCenteredString(font, tr("keybindpresets.subtitle"), width / 2, 20, DIM);
 
@@ -211,10 +215,14 @@ public class PresetsScreen extends Screen {
     // ------------------------------------------------------------------ left: the presets
     class PresetList extends ObjectSelectionList<PresetList.Entry> {
         PresetList(Minecraft mc, int w, int h, int top, int bottom, int itemHeight) {
-            super(mc, w, h, top, bottom, itemHeight);
-            setRenderBackground(false);
-            setRenderTopAndBottom(false);
+            super(mc, w, bottom - top, top, itemHeight);
         }
+
+        @Override
+        protected void renderListBackground(GuiGraphics g) {}      // the screen draws a plain panel instead
+
+        @Override
+        protected void renderListSeparators(GuiGraphics g) {}
 
         void fill(String select) {
             clearEntries();
@@ -235,7 +243,7 @@ public class PresetsScreen extends Screen {
         public int getRowWidth() { return width - 12; }
 
         @Override
-        protected int getScrollbarPosition() { return x1 - 6; }
+        protected int getScrollbarPosition() { return getRight() - 6; }
 
         class Entry extends ObjectSelectionList.Entry<Entry> {
             final Preset preset;            // null = Default
@@ -283,10 +291,14 @@ public class PresetsScreen extends Screen {
     // ------------------------------------------------------------------ right: what switching would change
     class ChangesList extends ObjectSelectionList<ChangesList.Row> {
         ChangesList(Minecraft mc, int w, int h, int top, int bottom, int itemHeight) {
-            super(mc, w, h, top, bottom, itemHeight);
-            setRenderBackground(false);
-            setRenderTopAndBottom(false);
+            super(mc, w, bottom - top, top, itemHeight);
         }
+
+        @Override
+        protected void renderListBackground(GuiGraphics g) {}      // the screen draws a plain panel instead
+
+        @Override
+        protected void renderListSeparators(GuiGraphics g) {}
 
         void show(PresetList.Entry e, boolean on) {
             clearEntries();
@@ -308,7 +320,7 @@ public class PresetsScreen extends Screen {
         public int getRowWidth() { return width - 12; }
 
         @Override
-        protected int getScrollbarPosition() { return x1 - 6; }
+        protected int getScrollbarPosition() { return getRight() - 6; }
 
         class Row extends ObjectSelectionList.Entry<Row> {
             private final Component text;

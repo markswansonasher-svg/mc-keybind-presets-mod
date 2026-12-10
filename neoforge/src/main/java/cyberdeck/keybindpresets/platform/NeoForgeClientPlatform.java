@@ -3,10 +3,10 @@ package cyberdeck.keybindpresets.platform;
 import com.mojang.blaze3d.platform.InputConstants;
 import cyberdeck.keybindpresets.platform.services.IClientPlatform;
 import net.minecraft.client.KeyMapping;
-import net.minecraftforge.client.settings.KeyModifier;
+import net.neoforged.neoforge.client.settings.KeyModifier;
 
-/** Forge keys can need Shift/Ctrl/Alt held as well. */
-public class ForgeClientPlatform implements IClientPlatform {
+/** NeoForge keys can need Shift/Ctrl/Alt held as well. */
+public class NeoForgeClientPlatform implements IClientPlatform {
 
     @Override
     public String modifier(KeyMapping km) { return km.getKeyModifier().name(); }
