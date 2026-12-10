@@ -1,7 +1,9 @@
 package cyberdeck.keybindpresets;
 
 import cyberdeck.keybindpresets.client.ClientEvents;
+import cyberdeck.keybindpresets.network.KeysPayload;
 import net.minecraft.client.Minecraft;
+import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -17,5 +19,10 @@ public final class NeoForgeClient {
 
     static void onServerPreset(byte[] data) {
         ClientEvents.onServerPreset(data);
+    }
+
+    static void onKeysRequested() {
+        byte[] b = ClientEvents.keysForServer();
+        if (b != null) PacketDistributor.sendToServer(new KeysPayload(b));
     }
 }

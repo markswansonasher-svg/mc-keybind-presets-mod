@@ -69,6 +69,9 @@
   "keybindpresets.toast.imported_msg": "%s keys. Switch to it to use it.",
   "keybindpresets.toast.import_bad": "Can't import that file",
   "keybindpresets.toast.import_failed": "Couldn't read that file",
+  "keybindpresets.toast.sent_keys": "Sent your keys to the server",
+  "keybindpresets.toast.sent_keys_msg": "%s keys, for /keystash offer.",
+  "keybindpresets.toast.send_failed": "Couldn't send your keys",
 
   "keybindpresets.modifier.shift": "Shift + %s",
   "keybindpresets.modifier.control": "Ctrl + %s",

@@ -71,6 +71,24 @@ public final class ClientEvents {
         }
     }
 
+    /**
+     * An operator ran /keystash offer: the keys this game has now, packed to send to the server (null if they
+     * can't be sent). Key bindings aren't private, but the player is always told they were sent.
+     */
+    public static byte[] keysForServer() {
+        try {
+            ClientPresets.saveCurrent();
+            Preset p = KeyApplier.current(ClientPresets.defaultName(), "");
+            byte[] b = ServerPreset.gzip(PresetFormat.write(p, false).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            if (b.length > ServerPreset.MAX_PACKET) throw new java.io.IOException("too many keys to send");
+            ClientPresets.toast(ClientPresets.tr("keybindpresets.toast.sent_keys"), ClientPresets.tr("keybindpresets.toast.sent_keys_msg", p.keys().size()));
+            return b;
+        } catch (Exception e) {
+            ClientPresets.toastError("keybindpresets.toast.send_failed", e);
+            return null;
+        }
+    }
+
     private static String serverKey() {
         ServerData d = Minecraft.getInstance().getCurrentServer();
         return d != null && d.ip != null ? d.ip.toLowerCase(java.util.Locale.ROOT) : "this-world";

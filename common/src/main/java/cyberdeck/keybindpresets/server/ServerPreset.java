@@ -10,12 +10,13 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 
 /**
- * The server's preset: <server folder>/config/keypresets/server.json (the cyberdeck puts it there).
- * Sent to players (gzipped JSON) when they join. Plain Java, no Minecraft.
+ * The server's preset: <server folder>/config/keypresets/server.json (an operator's /keystash offer, or the
+ * cyberdeck, puts it there). Sent to players (gzipped JSON) when they join. Plain Java, no Minecraft.
  */
 public final class ServerPreset {
     public static final String CHANNEL = Constants.MOD_ID + ":server_preset";
@@ -23,25 +24,57 @@ public final class ServerPreset {
     private final Path file;
     private long lastModified = -1;
     private byte[] cached;
+    private Preset cachedPreset;
 
     public ServerPreset(Path file) { this.file = file; }
 
     public static ServerPreset standard() { return new ServerPreset(Path.of("config", "keypresets", "server.json")); }
 
+    /** Where the preset lives (for messages). */
+    public Path file() { return file; }
+
+    /** The preset being offered right now, or null. */
+    public synchronized Preset preset() {
+        return payload() != null ? cachedPreset : null;
+    }
+
+    /** Offer this preset from now on (replaces the old one). Checked like any preset file first. */
+    public synchronized Preset save(Preset p) throws IOException, PresetFormat.BadPresetException {
+        String json = PresetFormat.write(p.withSource(""), false);
+        Preset checked = PresetFormat.parse(json);
+        if (gzip(json.getBytes(StandardCharsets.UTF_8)).length > MAX_PACKET) throw new PresetFormat.BadPresetException("That preset is too big to send.");
+        Path dir = file.toAbsolutePath().getParent();
+        Files.createDirectories(dir);
+        Path tmp = dir.resolve(file.getFileName() + ".tmp");
+        Files.writeString(tmp, json, StandardCharsets.UTF_8);
+        Files.move(tmp, file, StandardCopyOption.REPLACE_EXISTING);
+        lastModified = -1;                                   // read it again next time
+        return checked;
+    }
+
+    /** Stop offering a preset. False if there wasn't one. */
+    public synchronized boolean clear() throws IOException {
+        lastModified = -1;
+        cached = null;
+        cachedPreset = null;
+        return Files.deleteIfExists(file);
+    }
+
     /** Bytes to send to a joining player, or null if there's no (usable) preset. Re-read when the file changes. */
     public synchronized byte[] payload() {
         try {
-            if (!Files.isRegularFile(file)) { cached = null; lastModified = -1; return null; }
+            if (!Files.isRegularFile(file)) { cached = null; cachedPreset = null; lastModified = -1; return null; }
             long m = Files.getLastModifiedTime(file).toMillis();
             if (m != lastModified) {
                 lastModified = m;
                 cached = null;
+                cachedPreset = null;
                 if (Files.size(file) > PresetFormat.MAX_BYTES) {
                     Constants.LOG.warn("Keybind preset {} is over 512 KB - not sent", file);
                 } else {
                     Preset p = PresetFormat.parse(Files.readString(file, StandardCharsets.UTF_8));
                     byte[] b = gzip(PresetFormat.write(p, false).getBytes(StandardCharsets.UTF_8));
-                    if (b.length <= MAX_PACKET) cached = b;
+                    if (b.length <= MAX_PACKET) { cached = b; cachedPreset = p; }
                     else Constants.LOG.warn("Keybind preset {} is too big to send", file);
                     Constants.LOG.info("Keybind preset \"{}\" ({} keys) will be offered to players", p.name(), p.keys().size());
                 }
@@ -63,7 +96,7 @@ public final class ServerPreset {
         }
     }
 
-    static byte[] gzip(byte[] data) throws IOException {
+    public static byte[] gzip(byte[] data) throws IOException {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         try (GZIPOutputStream z = new GZIPOutputStream(out)) { z.write(data); }
         return out.toByteArray();
