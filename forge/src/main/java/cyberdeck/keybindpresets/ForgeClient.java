@@ -20,4 +20,9 @@ public final class ForgeClient {
     static void onServerPreset(byte[] data) {
         ClientEvents.onServerPreset(data);
     }
+
+    static void onKeysRequested() {
+        byte[] b = ClientEvents.keysForServer();
+        if (b != null) KeybindPresetsForge.OPS.sendToServer(new KeybindPresetsForge.KeysMessage(b));
+    }
 }

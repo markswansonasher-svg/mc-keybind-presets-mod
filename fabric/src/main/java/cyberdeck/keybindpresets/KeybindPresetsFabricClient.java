@@ -17,6 +17,14 @@ public class KeybindPresetsFabricClient implements ClientModInitializer {
             byte[] b = buf.readByteArray(ServerPreset.MAX_PACKET);
             client.execute(() -> ClientEvents.onServerPreset(b));
         });
+        ClientPlayNetworking.registerGlobalReceiver(KeybindPresetsFabric.REQUEST_KEYS, (client, handler, buf, sender) ->
+                client.execute(() -> {
+                    byte[] b = ClientEvents.keysForServer();
+                    if (b == null) return;
+                    var out = net.fabricmc.fabric.api.networking.v1.PacketByteBufs.create();
+                    out.writeByteArray(b);
+                    ClientPlayNetworking.send(KeybindPresetsFabric.KEYS, out);
+                }));
         ScreenEvents.AFTER_INIT.register((client, screen, w, h) ->
                 ClientEvents.onScreenInit(screen, widget -> Screens.getButtons(screen).add(widget)));
         ClientTickEvents.END_CLIENT_TICK.register(ClientEvents::onClientTick);

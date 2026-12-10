@@ -40,7 +40,10 @@ code (for example `de_de.json`), translate the right-hand side, and send it as a
 
 ## For servers
 
-Install the mod on the server too, and put the preset at `config/keypresets/server.json` in the server's folder (an exported preset file works as-is). The format is in [docs/keybind-preset-format.md](docs/keybind-preset-format.md). The file is re-read when it changes, so no restart is needed.
+Install the mod on the server too. Then choose the keys to offer, in either of two ways:
+
+* **In the game (operators):** set your keys the way you want them, then type `/keystash offer` (or `/keystash offer <name>`). The server takes the keys from your game and offers them to everyone who joins with Keystash. Players who are online now are asked straight away. `/keystash info` shows what's offered; `/keystash clear` stops offering it. Only operators can use these commands (permission level 2, the same as `/gamemode`).
+* **As a file:** put the preset at `config/keypresets/server.json` in the server's folder (an exported preset file works as-is). The format is in [docs/keybind-preset-format.md](docs/keybind-preset-format.md). The file is re-read when it changes, so no restart is needed.
 
 The mod is **optional on both sides**:
 * players without it can still join a server that has it, and
@@ -69,7 +72,8 @@ A CurseForge modpack can only include mods that are on CurseForge. Until this mo
 
 * `common/`: shared code, used by both loaders.
   * `preset/`: the format, storage and file names. Plain Java, unit-tested.
-  * `server/ServerPreset.java`: reads `server.json` and packs it for sending.
+  * `server/ServerPreset.java`: reads, writes and packs `server.json` for sending.
+  * `server/KeystashCommand.java`: the `/keystash` command for operators.
   * `client/`: the Presets screen, the join prompt, and applying keys.
 * `fabric/` and `forge/`: each loader's networking, events and Shift/Ctrl/Alt handling.
 

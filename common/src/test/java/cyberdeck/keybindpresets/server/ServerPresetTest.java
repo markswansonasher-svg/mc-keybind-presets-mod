@@ -47,6 +47,28 @@ class ServerPresetTest {
     }
 
     @Test
+    void anOperatorCanOfferAndClear() throws Exception {
+        Path f = dir.resolve("config").resolve("keypresets").resolve("server.json");
+        ServerPreset sp = new ServerPreset(f);
+        assertNull(sp.preset());
+        Preset mine = new Preset("Op keys", "1.20.1", java.util.List.of(
+                new cyberdeck.keybindpresets.preset.KeyEntry("key.jump", "key.keyboard.j", "NONE", "key.keyboard.space", "Jump", "key.categories.movement")),
+                "server:someone");
+        Preset saved = sp.save(mine);
+        assertEquals("Op keys", saved.name());
+        assertTrue(Files.isRegularFile(f), "folders made, file written");
+        Preset offered = sp.preset();
+        assertNotNull(offered);
+        assertEquals("key.keyboard.j", offered.keys().get(0).key());
+        assertEquals("", offered.source(), "the source is never stored in the server's file");
+        assertEquals("Op keys", ServerPreset.read(sp.payload()).name());
+        assertTrue(sp.clear());
+        assertNull(sp.payload());
+        assertNull(sp.preset());
+        assertFalse(sp.clear(), "nothing left to clear");
+    }
+
+    @Test
     void clientRefusesJunkAndZipBombs() throws Exception {
         assertThrows(Exception.class, () -> ServerPreset.read(new byte[]{1, 2, 3}));
         byte[] bomb = ServerPreset.gzip(new byte[PresetFormat.MAX_BYTES * 4]);     // tiny packet, huge when unpacked
